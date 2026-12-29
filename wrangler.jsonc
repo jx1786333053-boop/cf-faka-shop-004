@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-faka-shop-004",
+  "main": "src/server/entry.worker.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // 页面请求先经过 Worker（启用自定义主题时由服务端渲染），只有构建产物 /assets/* 直接走静态资源
+    "run_worker_first": ["/*", "!/assets/*"]
+  },
+  // 一键部署时 Cloudflare 会自动创建 D1 / KV 并回填 ID；数据表在首次请求时自动初始化
+  "d1_databases": [{ "binding": "DB", "database_name": "cf-faka-shop-004","database_id": "a35dc812-5fa4-4f6d-be56-09e682e0577c" }],
+  "kv_namespaces": [{ "binding": "KV","id": "904496ef02d347df879e682c427309b3" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true }, "minify": true, "alias": { "mysql2/promise": "./src/server/migrate/mysql-stub.ts", "pg": "./src/server/migrate/pg-stub.ts" }
+}
